@@ -16,23 +16,23 @@ struct AppBackground: View {
 
 struct GoldButtonStyle: ButtonStyle {
     func makeBody(configuration: ButtonStyleConfiguration) -> some View {
-        Body(configuration: configuration)
+        GoldButtonBody(configuration: configuration)
     }
+}
 
-    private struct Body: View {
-        let configuration: ButtonStyleConfiguration
-        @Environment(\.isEnabled) private var isEnabled
+struct GoldButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
 
-        var body: some View {
-            configuration.label
-                .font(.headline)
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(Capsule().fill(Theme.goldGradient))
-                .opacity(isEnabled ? 1 : 0.35)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-        }
+    var body: some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(Capsule().fill(Theme.goldGradient))
+            .opacity(isEnabled ? 1 : 0.35)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }
 
