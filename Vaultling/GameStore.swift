@@ -6,6 +6,8 @@ final class GameStore: ObservableObject {
     @Published private(set) var coins: Int
     @Published private(set) var inventory: [Int: Int]
     @Published private(set) var packsOpened: Int
+    @Published private(set) var chessSet: Rarity = .common
+    @Published private(set) var chessWins: Int = 0
 
     private let saveKey = "vaultling.save.v2"
 
@@ -13,6 +15,8 @@ final class GameStore: ObservableObject {
         var coins: Int
         var inventory: [Int: Int]
         var packsOpened: Int
+        var chessSet: Int?
+        var chessWins: Int?
     }
 
     init() {
@@ -21,6 +25,8 @@ final class GameStore: ObservableObject {
             coins = s.coins
             inventory = s.inventory
             packsOpened = s.packsOpened
+            chessSet = Rarity(rawValue: s.chessSet ?? 0) ?? .common
+            chessWins = s.chessWins ?? 0
         } else {
             coins = 300
             inventory = [:]
@@ -35,6 +41,27 @@ final class GameStore: ObservableObject {
 
     var totalExtrasValue: Int {
         Catalog.all.reduce(0) { $0 + extras(of: $1) * $1.rarity.sellValue }
+    }
+
+    /// Do you own this piece in this material?
+    func owns(_ piece: Piece, in rarity: Rarity) -> Bool {
+        (inventory[rarity.rawValue * 6 + piece.rawValue] ?? 0) > 0
+    }
+
+    /// How many of the 6 pieces of a material you own.
+    func setProgress(_ rarity: Rarity) -> Int {
+        Piece.allCases.filter { owns($0, in: rarity) }.count
+    }
+
+    func selectChessSet(_ rarity: Rarity) {
+        chessSet = rarity
+        save()
+    }
+
+    func finishChess(win: Bool, reward: Int) {
+        if win { chessWins += 1 }
+        coins += reward
+        save()
     }
 
     func open(_ pack: PackType) -> [PulledCard]? {
@@ -69,7 +96,8 @@ final class GameStore: ObservableObject {
     }
 
     private func save() {
-        let s = Save(coins: coins, inventory: inventory, packsOpened: packsOpened)
+        let s = Save(coins: coins, inventory: inventory, packsOpened: packsOpened,
+                     chessSet: chessSet.rawValue, chessWins: chessWins)
         if let data = try? JSONEncoder().encode(s) {
             UserDefaults.standard.set(data, forKey: saveKey)
         }
